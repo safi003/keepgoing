@@ -36,6 +36,7 @@ export type GlassFolderProps = {
   onPress?: () => void;
   meta?: string;
   tone?: "light" | "dark";
+  lang?: "fr" | "en";
   art?: FolderArt;
   seed?: number;
   image?: string;
@@ -447,11 +448,43 @@ const SAMPLE_FILES: FolderFile[] = [
   { name: "Brief.pdf", meta: "PDF · 1.2 MB" },
 ];
 
+const FOLDER_LABELS = {
+  en: {
+    openHit: (label: string, count: number) =>
+      `Open ${label}, ${count} item${count === 1 ? "" : "s"}`,
+    closeHit: (label: string, count: number) =>
+      `Close ${label}, ${count} item${count === 1 ? "" : "s"}`,
+    contents: (label: string) => `${label} contents`,
+    options: (label: string) => `${label} options`,
+    add: (label: string) => `Add a file to ${label}`,
+    more: (label: string) => `More options for ${label}`,
+    openFolder: "Open folder",
+    closeFolder: "Close folder",
+    untitled: (n: number) => `Untitled ${n}`,
+    justNow: "Just now",
+  },
+  fr: {
+    openHit: (label: string, count: number) =>
+      `Ouvrir ${label}, ${count} élément${count > 1 ? "s" : ""}`,
+    closeHit: (label: string, count: number) =>
+      `Fermer ${label}, ${count} élément${count > 1 ? "s" : ""}`,
+    contents: (label: string) => `${label} : contenu`,
+    options: (label: string) => `Options de ${label}`,
+    add: (label: string) => `Ajouter un fichier à ${label}`,
+    more: (label: string) => `Plus d'options pour ${label}`,
+    openFolder: "Ouvrir le dossier",
+    closeFolder: "Fermer le dossier",
+    untitled: (n: number) => `Sans titre ${n}`,
+    justNow: "À l'instant",
+  },
+} as const;
+
 export default function GlassFolder({
   label = "My Files",
   onPress,
   meta,
   tone = "light",
+  lang = "en",
   art = "aurora",
   seed = 3,
   image,
@@ -472,6 +505,7 @@ export default function GlassFolder({
   style,
 }: GlassFolderProps) {
   const uid = React.useId().replace(/:/g, "");
+  const L = FOLDER_LABELS[lang];
   const rootRef = React.useRef<HTMLDivElement>(null);
   const filesRef = React.useRef<HTMLDivElement>(null);
   const hitRef = React.useRef<HTMLButtonElement>(null);
@@ -589,7 +623,10 @@ export default function GlassFolder({
 
   const addFile = () => {
     const made = onAdd?.(files);
-    const file: FolderFile = made || { name: "Untitled " + (files.length + 1), meta: "Just now" };
+    const file: FolderFile = made || {
+      name: L.untitled(files.length + 1),
+      meta: L.justNow,
+    };
     const next = [...files, file];
     const id = nextId.current++;
     ids.current = [...ids.current, id];
@@ -600,7 +637,7 @@ export default function GlassFolder({
   };
 
   const menuItems: FolderMenuItem[] = [
-    { label: open ? "Close folder" : "Open folder", onSelect: () => setOpen(!open) },
+    { label: open ? L.closeFolder : L.openFolder, onSelect: () => setOpen(!open) },
     ...menu,
   ];
 
@@ -672,7 +709,7 @@ export default function GlassFolder({
               type="button"
               className="gf-hit"
               aria-expanded={open}
-              aria-label={(open ? "Close " : "Open ") + label + ", " + count + (count === 1 ? " item" : " items")}
+              aria-label={open ? L.closeHit(label, count) : L.openHit(label, count)}
               onClick={() => {
                 onPress?.();
                 setMenuOpen(false);
@@ -687,7 +724,7 @@ export default function GlassFolder({
             </div>
           </div>
 
-          <div ref={filesRef} className="gf-files" role="list" aria-label={label + " contents"}>
+          <div ref={filesRef} className="gf-files" role="list" aria-label={L.contents(label)}>
             {visible.map((file, v) => {
               const id = ids.current[start + v];
               const slot = fanSlot(v, visible.length);
@@ -756,7 +793,7 @@ export default function GlassFolder({
               ref={keyRef}
               type="button"
               className={"gf-key gf-key--" + action}
-              aria-label={action === "add" ? "Add a file to " + label : "More options for " + label}
+              aria-label={action === "add" ? L.add(label) : L.more(label)}
               aria-haspopup={action === "more" ? "menu" : undefined}
               aria-expanded={action === "more" ? menuOpen : undefined}
               aria-controls={action === "more" ? "gf-menu-" + uid : undefined}
@@ -781,7 +818,7 @@ export default function GlassFolder({
               ref={menuRef}
               id={"gf-menu-" + uid}
               role="menu"
-              aria-label={label + " options"}
+              aria-label={L.options(label)}
               className="gf-menu"
               data-open={menuOpen || undefined}
               onKeyDown={onMenuKey}

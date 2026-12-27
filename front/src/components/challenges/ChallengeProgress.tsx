@@ -1,4 +1,7 @@
+"use client";
+
 import { format, eachDayOfInterval, startOfDay, subDays, isSameDay } from "date-fns";
+import { useI18n } from "@/lib/i18n";
 
 interface CheckIn {
   id: string;
@@ -18,6 +21,7 @@ export function ChallengeProgress({
   endDate,
   checkIns,
 }: ChallengeProgressProps) {
+  const { t } = useI18n();
   const totalDays = eachDayOfInterval({
     start: startOfDay(startDate),
     end: startOfDay(endDate),
@@ -47,7 +51,7 @@ export function ChallengeProgress({
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium text-zinc-900">
-          Progression
+          {t.progress.title}
         </span>
         <span className="text-sm font-semibold text-zinc-900">
           {checkedDays}/{totalDays}
@@ -62,12 +66,12 @@ export function ChallengeProgress({
       <div className="flex items-center gap-4 text-xs text-zinc-500 mt-2">
         <span className="flex items-center gap-1">
           <span className="w-2 h-2 rounded-full bg-green-500" />
-          Série : {streak} jour{streak > 1 ? "s" : ""} d'affilée
+          {t.progress.streak(streak)}
         </span>
         {missedYesterday && (
           <span className="flex items-center gap-1 text-amber-600">
             <span className="w-2 h-2 rounded-full bg-amber-500" />
-            Jour manqué hier — reprends doucement demain
+            {t.progress.missedYesterday}
           </span>
         )}
       </div>

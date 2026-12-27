@@ -2,24 +2,26 @@
 
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { useI18n } from "@/lib/i18n";
 
 export default function HomePage() {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const { t } = useI18n();
 
   if (status === "unauthenticated") {
     return (
       <div className="min-h-screen flex items-center justify-center bg-zinc-50 px-4">
         <div className="w-full max-w-md">
           <div className="mb-8">
-            <h1 className="text-2xl font-bold text-zinc-900">Keepgoing</h1>
+            <h1 className="text-2xl font-bold text-zinc-900">{t.nav.brand}</h1>
             <p className="text-zinc-500 text-sm mt-1">
-              Reste constant, jour après jour.
+              {t.home.tagline}
             </p>
           </div>
           <div className="bg-white rounded-xl border border-zinc-200 p-6 shadow-sm">
             <h2 className="text-lg font-semibold text-zinc-900 mb-6">
-              Connexion avec Google
+              {t.home.signInTitle}
             </h2>
             <button
               onClick={() => router.push("/signin")}
@@ -43,7 +45,7 @@ export default function HomePage() {
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53"
                 />
               </svg>
-              Continuer avec Google
+              {t.home.continueWithGoogle}
             </button>
           </div>
         </div>
@@ -58,16 +60,16 @@ export default function HomePage() {
           K
         </div>
         <h1 className="text-3xl font-bold text-zinc-900 mb-3">
-          Bonjour, {session?.user?.name?.split(" ")[0] || ""} !
+          {t.home.greeting(session?.user?.name?.split(" ")[0] || "")}
         </h1>
         <p className="text-zinc-500 text-lg mb-10">
-          Prêt à rester constant aujourd'hui ?
+          {t.home.ready}
         </p>
         <button
           onClick={() => router.push("/dashboard")}
           className="w-full rounded-xl bg-zinc-900 px-6 py-4 text-sm font-medium text-white hover:bg-zinc-800 transition-colors shadow-lg"
         >
-          Voir mes challenges
+          {t.home.viewChallenges}
         </button>
       </div>
     </div>

@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { format, startOfDay, eachDayOfInterval, isSameDay } from "date-fns";
 import GlassFolder, { FolderFile } from "@/components/ui/glass-folder-cards";
+import { useI18n } from "@/lib/i18n";
+import { useTheme } from "@/components/theme/theme-provider";
 
 interface CheckInDay extends FolderFile {
   checked: boolean;
@@ -21,6 +23,8 @@ interface ChallengeCardProps {
 export default function ChallengeCard({ id, name, startDate, endDate }: ChallengeCardProps) {
   const { data: session } = useSession();
   const router = useRouter();
+  const { lang, t } = useI18n();
+  const { theme } = useTheme();
   const [files, setFiles] = useState<CheckInDay[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -30,7 +34,7 @@ export default function ChallengeCard({ id, name, startDate, endDate }: Challeng
       return;
     }
     loadFiles();
-  }, [session?.user?.id, id, router]);
+  }, [session?.user?.id, id, router, lang]);
 
   async function loadFiles() {
     try {
@@ -50,7 +54,7 @@ export default function ChallengeCard({ id, name, startDate, endDate }: Challeng
         const checked = !!ci?.checked;
         const isFuture = d > now;
         return {
-          name: `Jour ${i + 1}`,
+          name: t.challenge.dayName(i + 1),
           meta: format(d, "dd/MM"),
           art: (checked ? "glacier" : isFuture ? "none" : "ember") as any,
           checked,
@@ -99,8 +103,9 @@ export default function ChallengeCard({ id, name, startDate, endDate }: Challeng
   return (
     <GlassFolder
       label={name}
-      meta={`${checkedCount} / ${files.length} jours`}
-      tone="light"
+      meta={t.challenge.progressMeta(checkedCount, files.length)}
+      lang={lang}
+      tone={theme}
       art="aurora"
       seed={hashString(name)}
       action="none"

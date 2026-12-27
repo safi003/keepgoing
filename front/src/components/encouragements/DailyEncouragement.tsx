@@ -1,12 +1,23 @@
-import { ENCOURAGEMENTS, QUOTES } from "@/data/quotes";
+"use client";
+
+import {
+  ENCOURAGEMENTS,
+  ENCOURAGEMENTS_EN,
+  QUOTES,
+  QUOTES_EN,
+} from "@/data/quotes";
+import { useI18n } from "@/lib/i18n";
 
 interface DailyEncouragementProps {
   firstName: string;
 }
 
 export function DailyEncouragement({ firstName }: DailyEncouragementProps) {
-  const encouragements = ENCOURAGEMENTS(firstName);
-  const quote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+  const { lang, t } = useI18n();
+  const quotes = lang === "en" ? QUOTES_EN : QUOTES;
+  const encouragements =
+    lang === "en" ? ENCOURAGEMENTS_EN(firstName) : ENCOURAGEMENTS(firstName);
+  const quote = quotes[Math.floor(Math.random() * quotes.length)];
 
   return (
     <div className="rounded-xl border border-amber-100 bg-amber-50 p-5">
@@ -15,7 +26,7 @@ export function DailyEncouragement({ firstName }: DailyEncouragementProps) {
       </p>
       <div className="mt-4 flex items-center gap-2">
         <span className="text-[10px] uppercase tracking-wider text-amber-500">
-          Citation
+          {t.encouragement.quoteLabel}
         </span>
         <p className="text-sm italic text-amber-700">
           "{quote.text}"

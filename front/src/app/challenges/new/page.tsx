@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { CreateLimitTip } from "@/components/layout/CreateLimitTip";
+import { useI18n } from "@/lib/i18n";
 
 export default function NewChallengePage() {
   const { data: session } = useSession();
   const router = useRouter();
+  const { t } = useI18n();
   const [name, setName] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -56,7 +58,7 @@ export default function NewChallengePage() {
       const challenge = await res.json();
       router.push(`/challenges/${challenge.id}`);
     } catch (e) {
-      setError("Erreur lors de la création du challenge");
+      setError(t.newChallenge.createError);
       setLoading(false);
     }
   }
@@ -72,17 +74,17 @@ export default function NewChallengePage() {
             className="flex items-center gap-2 text-zinc-600 hover:text-zinc-900 transition-colors"
           >
             <span>←</span>
-            <span className="text-sm font-medium">Retour</span>
+            <span className="text-sm font-medium">{t.challenge.back}</span>
           </button>
         </div>
       </nav>
 
       <div className="mx-auto max-w-md">
         <h1 className="text-2xl font-bold text-zinc-900 mb-1">
-          Nouveau challenge
+          {t.newChallenge.title}
         </h1>
         <p className="text-zinc-500 text-sm mb-6">
-          Donne un nom à ton challenge et choisis tes dates.
+          {t.newChallenge.subtitle}
         </p>
 
         {showTip && !createAnyway && (
@@ -97,13 +99,13 @@ export default function NewChallengePage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-zinc-700 mb-2">
-              Nom du challenge
+              {t.newChallenge.nameLabel}
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Ex. Lire 10 pages par jour"
+              placeholder={t.newChallenge.namePlaceholder}
               className="w-full rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 outline-none"
               disabled={loading || (showTip && !createAnyway)}
             />
@@ -112,7 +114,7 @@ export default function NewChallengePage() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-zinc-700 mb-2">
-                Date de début
+                {t.newChallenge.startLabel}
               </label>
               <input
                 type="date"
@@ -124,7 +126,7 @@ export default function NewChallengePage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-zinc-700 mb-2">
-                Date de fin
+                {t.newChallenge.endLabel}
               </label>
               <input
                 type="date"
@@ -141,7 +143,7 @@ export default function NewChallengePage() {
           )}
 
           <Button type="submit" className="w-full" isLoading={loading} disabled={loading || (showTip && !createAnyway)}>
-            Créer le challenge
+            {t.newChallenge.submit}
           </Button>
         </form>
       </div>

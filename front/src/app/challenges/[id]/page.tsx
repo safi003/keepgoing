@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { format, startOfDay, isSameDay } from "date-fns";
 import { ChallengeProgress } from "@/components/challenges/ChallengeProgress";
-import { ChallengeWall } from "@/components/challenges/ChallengeWall";
+import { PremiumChallengeCalendar } from "@/components/challenges/PremiumChallengeCalendar";
 import { DailyEncouragement } from "@/components/encouragements/DailyEncouragement";
-import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +35,7 @@ export default function ChallengePage({
   const { id } = use(params);
   const { data: session } = useSession();
   const router = useRouter();
+  const { t } = useI18n();
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -51,14 +52,14 @@ export default function ChallengePage({
     try {
       const res = await fetch(`/api/challenges/${id}`);
       if (res.status === 404) {
-        setError("Challenge non trouvé");
+        setError(t.challenge.notFound);
         setLoading(false);
         return;
       }
       const data = await res.json();
       setChallenge(data);
     } catch (e) {
-      setError("Erreur lors du chargement");
+      setError(t.challenge.loadError);
     } finally {
       setLoading(false);
     }
@@ -78,11 +79,11 @@ export default function ChallengePage({
       await fetch("/api/checkins", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ challengeId: id, date: targetDate.toISOString() }),
+        body: JSON.stringify({ challengeId: id, date: format(targetDate, "yyyy-MM-dd") }),
       });
     }
 
-    fetchChallenge();
+    await fetchChallenge();
   }
 
   if (loading || !challenge || !session?.user?.id) return null;
@@ -98,7 +99,7 @@ export default function ChallengePage({
             className="flex items-center gap-2 text-zinc-600 hover:text-zinc-900 transition-colors"
           >
             <span>←</span>
-            <span className="text-sm font-medium">Retour</span>
+            <span className="text-sm font-medium">{t.challenge.back}</span>
           </button>
           <div className="ml-auto flex items-center gap-2">
             <span className="text-sm font-medium text-zinc-600">
@@ -111,8 +112,10 @@ export default function ChallengePage({
       <div className="mx-auto max-w-md">
         <h1 className="text-2xl font-bold text-zinc-900 mb-1">{challenge.name}</h1>
         <p className="text-zinc-500 text-sm mb-6">
-          Du {format(new Date(challenge.startDate), "dd/MM/yyyy")} au{" "}
-          {format(new Date(challenge.endDate), "dd/MM/yyyy")}
+          {t.challenge.dateRange(
+            format(new Date(challenge.startDate), "dd/MM/yyyy"),
+            format(new Date(challenge.endDate), "dd/MM/yyyy")
+          )}
         </p>
 
         <DailyEncouragement firstName={firstName} />
@@ -126,7 +129,7 @@ export default function ChallengePage({
         </div>
 
         <div className="mt-8">
-          <ChallengeWall
+          <PremiumChallengeCalendar
             checkIns={challenge.checkIns}
             onToggle={toggleDay}
             startDate={new Date(challenge.startDate)}
